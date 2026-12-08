@@ -308,7 +308,7 @@ class RootRomTab(QWidget):
         self.mod_id_edit = QLineEdit("act_custom_props")
         self.mod_name_edit = QLineEdit("ACT Systemless Props")
         self.mod_ver_edit = QLineEdit("1.0.0")
-        self.mod_author_edit = QLineEdit("ACT PowerUser")
+        self.mod_author_edit = QLineEdit("ACT")
         meta_row.addWidget(QLabel("ID:"))
         meta_row.addWidget(self.mod_id_edit)
         meta_row.addWidget(QLabel("Name:"))

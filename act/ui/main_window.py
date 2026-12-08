@@ -58,7 +58,7 @@ from act.ui.widgets import CommandPaletteDialog
 
 
 class MainWindow(QMainWindow):
-    """Android Control Tool v3.0.0 — Security Research & PowerUser Sidebar Workspace."""
+    """Android Control Tool v3.0.0 — Main Sidebar Workspace."""
 
     def __init__(self) -> None:
         super().__init__()
@@ -235,7 +235,7 @@ class MainWindow(QMainWindow):
         self.settings_tab = SettingsTab(self.device_manager)
         self.settings_tab.theme_changed.connect(self._apply_theme)
 
-        # Wire cross-tab PowerUser workflows
+        # Wire cross-tab workflows
         self.pkg_tab.open_in_frida.connect(self._open_pkg_in_frida)
         self.pkg_tab.open_in_audit.connect(self._open_pkg_in_audit)
         self.pkg_tab.open_in_app_data.connect(self._open_pkg_in_app_data)
@@ -462,7 +462,7 @@ class MainWindow(QMainWindow):
             f"About {APP_NAME}",
             f"<h2>{APP_NAME} v{VERSION}</h2>"
             f"<p><b>{CODENAME}</b> — by {DEVELOPER}</p>"
-            f"<p>Modular, cross-platform PyQt6 Security Research & PowerUser suite for Android ADB, Fastboot, "
+            f"<p>Modular, cross-platform PyQt6 suite for Android device management, diagnostics, security research, ADB, Fastboot, "
             f"scrcpy v2/v3, Frida Studio, Static APK Malware & Threat-Intel Analysis, OWASP Component Auditing, "
             f"YARA Rule Lab, Live Forensics, Magisk/KernelSU/APatch, Network Tunnels, Live Telemetry & Multi-Device Macros.</p>"
             f"<p>Supported Android versions: {', '.join(SUPPORTED_ANDROID_VERSIONS)}</p>",

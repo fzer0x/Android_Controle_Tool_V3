@@ -4,7 +4,7 @@ All notable changes to **Android Control Tool (ACT)** are documented here.
 
 ---
 
-## [3.0.0] - 2026-12-08 — Security Research & PowerUser Edition 🚀
+## [3.0.0] - 2026-12-08 — Modular Architecture & Security Research Suite
 
 ### 🏗️ Complete Modular Architecture Rewrite
 - Replaced the 9,897-line monolithic `main.py` with a clean modular `act/` package (`act/core`, `act/ui`, `act/tabs`) spanning **19 modular tabs**.
@@ -28,7 +28,7 @@ All notable changes to **Android Control Tool (ACT)** are documented here.
   - **MitM / System CA Certificate Assistant** converting `.der`/`.pem`/`.crt` certs to Android `<hash>.0` format with live injection (supporting Android 14+ `/apex/com.android.conscrypt/cacerts` & Zygote `nsenter` propagation) and persistent Magisk/KSU CA module generation.
   - Xposed/LSPosed hook studio and JADX-GUI / `aapt2` / optional `androguard` integration.
 
-### ⚡ PowerUser Modules, Workspace & Cross-Tab Workflows
+### ⚡ Device Management, Workspace & Cross-Tab Workflows
 - **Modern Sidebar Workspace + Command Palette (`Ctrl+K`)**: 4 built-in themes (*Obsidian Dark*, *Midnight Cyber*, *OLED Pitch Black*, *Clean Light*), keyboard shortcuts (`Ctrl+1..9`, `Ctrl+R`), persistent window geometry, and a toggleable **Global ADB / Fastboot Command Log Drawer (`Ctrl+J`)**.
 - **Live Telemetry Dashboard (`dashboard_tab.py`)**: Real-time theme-synced `pyqtgraph` CPU/RAM/Battery Temperature graphs, thermal zone sensors, and **Android 11+ Wireless ADB Pairing & mDNS Discovery**.
 - **UI Hierarchy & Layout Inspector (`layout_inspector_tab.py`)**: Live `uiautomator dump` + interactive screenshot bounding-box overlay, searchable XML view tree, 1-click Tap Node Center, and direct Macro append.

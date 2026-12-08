@@ -1,7 +1,7 @@
-"""Android Control Tool (ACT) v3.0.0 — Security Research & PowerUser Edition."""
+"""Android Control Tool (ACT) v3.0.0 — Security Research & Diagnostics."""
 
 VERSION = "3.0.0"
-CODENAME = "Security Research & PowerUser Edition"
+CODENAME = "Security Research & Diagnostics"
 APP_NAME = "Android Control Tool"
 DEVELOPER = "fzer0x"
 SUPPORTED_ANDROID_VERSIONS = [

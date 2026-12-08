@@ -1,4 +1,4 @@
-"""Reusable PowerUser UI widgets: MetricCard, OutputConsole, CommandPalette, CopyableMessageBox."""
+"""Reusable UI widgets: MetricCard, OutputConsole, CommandPalette, CopyableMessageBox."""
 
 from __future__ import annotations
 
@@ -168,7 +168,7 @@ class CommandPaletteDialog(QDialog):
         layout.setSpacing(8)
 
         self.search_input = QLineEdit()
-        self.search_input.setPlaceholderText("Type a tab or power-user action (e.g. 'scrcpy', 'frida', 'reboot', 'logcat')...")
+        self.search_input.setPlaceholderText("Type a tab or action (e.g. 'scrcpy', 'frida', 'reboot', 'logcat')...")
         self.search_input.setFixedHeight(36)
         self.search_input.textChanged.connect(self._filter)
         self.search_input.returnPressed.connect(self._execute_selected)

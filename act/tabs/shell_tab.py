@@ -1,4 +1,4 @@
-"""PowerUser Interactive ADB / Root Shell with Persistent Session, History & Snippet Library."""
+"""Interactive ADB / Root Shell with Persistent Session, History & Snippet Library."""
 
 from __future__ import annotations
 
@@ -32,7 +32,7 @@ def _shell_history_path() -> str:
 
 
 class ShellTab(QWidget):
-    """Persistent or One-Shot ADB/Root Shell with Up/Down history and PowerUser snippets."""
+    """Persistent or One-Shot ADB/Root Shell with Up/Down history and quick snippets."""
 
     SNIPPETS: dict[str, str] = {
         "System Info (uname + props)": "uname -a && getprop ro.build.fingerprint",

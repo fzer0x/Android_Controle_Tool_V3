@@ -210,6 +210,38 @@ __marimo__/
 # ACT local auto-installed toolchain binaries & Python libs
 tools/
 
-# Editor / language server artifacts
+# ACT runtime state, captures, dumps, backups & audit exports
+audit_*.png
+screenshot_*.png
+screenrecord_*.mp4
+*.apk
+*.apks
+*.xapk
+*.apkm
+*.ab
+*.pcap
+*.pcapng
+*.img
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*_report.html
+bugreport-*.zip
+debloat_history.json
+shell_history.json
+settings.json
+
+# OS & Editor / language server artifacts
+.DS_Store
+Thumbs.db
+desktop.ini
 .ruby-lsp/
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
 

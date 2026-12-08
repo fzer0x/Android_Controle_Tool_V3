@@ -174,7 +174,7 @@ class FileManager(QObject):
 
 
 class PackageManager(QObject):
-    """PowerUser Android Package Manager: Split APKs, Permissions, AppOps, Debloat, Extraction."""
+    """Android Package Manager: Split APKs, Permissions, AppOps, Debloat, Extraction."""
 
     def __init__(self, device_manager: DeviceManager, parent: Optional[QObject] = None) -> None:
         super().__init__(parent)

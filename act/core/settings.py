@@ -226,7 +226,7 @@ class AppSettings:
         return False, "Not found (use Auto-Install Androguard or pip install androguard)"
 
     def tool_status_report(self) -> dict[str, tuple[bool, str]]:
-        """Check availability of all external power-user tools."""
+        """Check availability of all external CLI tools."""
         checks = {
             "ADB": self.adb_path(),
             "Fastboot": self.fastboot_path(),

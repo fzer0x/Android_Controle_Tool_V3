@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Android Control Tool (ACT) v3.0.0 — Security Research & PowerUser Edition Entry Point."""
+"""Android Control Tool (ACT) v3.0.0 — Application Entry Point."""
 
 from __future__ import annotations
 

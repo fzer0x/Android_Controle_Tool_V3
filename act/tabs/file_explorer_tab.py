@@ -64,7 +64,7 @@ class _DropRemoteTree(QTreeWidget):
 
 
 class FileExplorerTab(QWidget):
-    """PowerUser Dual-Pane Local <-> Remote File Explorer with Root (`su`) support."""
+    """Dual-Pane Local <-> Remote File Explorer with Root (`su`) support."""
 
     BOOKMARKS = [
         "/sdcard",

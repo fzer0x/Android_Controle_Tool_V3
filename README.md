@@ -4,9 +4,9 @@
 ![Platform](https://img.shields.io/badge/Platform-Linux%20%7C%20Windows%20%7C%20macOS-lightgrey)
 ![License](https://img.shields.io/badge/License-MIT-lightgrey)
 
-# ⚡ Android Control Tool v3.0.0 — Security Research & PowerUser Edition (ACT)
+# Android Control Tool (ACT) v3.0.0
 
-A modular, cross-platform PC PowerUser & Security Research suite for controlling, debugging, profiling, rooting, auditing, and reverse-engineering Android devices (Android 5.0 – 17) — built with **PyQt6**, **ADB**, **Fastboot**, **scrcpy v2/v3**, and **Frida**.
+A modular, cross-platform desktop suite for controlling, debugging, profiling, rooting, auditing, and reverse-engineering Android devices (Android 5.0 – 17) — built with **PyQt6**, **ADB**, **Fastboot**, **scrcpy v2/v3**, and **Frida**.
 
 ## 🚀 Highlights (v3.0.0)
 
@@ -22,9 +22,9 @@ A modular, cross-platform PC PowerUser & Security Research suite for controlling
 - **Component Security Auditor & YARA Rule Lab** — Live `dumpsys package` OWASP MASVS auditing (exported Activities, Services, BroadcastReceivers, ContentProviders, deep links, launch command builder) paired with a pure-Python **YARA-compatible Rule Engine** for scanning APKs, DEX, and ELF binaries.
 - **Live Android Forensics & Incident Response** — Real-time `/proc/net/*` TCP/TCP6/UDP socket attribution to Android packages, `/proc/<pid>/maps` RWX & deleted-executable anomaly detection, persistence/runtime telemetry snapshots, and HTML/JSON export.
 
-### 🔧 PowerUser, Root & Automation
+### 🔧 Device Management, Root & Automation
 - **Dual-Pane File Explorer** — Local ↔ Device transfers, OS drag-and-drop push, **Root (`su`) browsing & remote text editor**, bookmarks, batch `chmod`, symlink probing, and transfer progress.
-- **PowerUser Package Manager** — Split-APK (`.apks`/`.xapk`/`.apkm`) installer with Zip-Slip protection, batch APK extractor, interactive **Permissions Grant/Revoke**, **AppOps Inspector**, curated **Debloat Profiles with 1-click restore**, and cross-tab workflows (send app to Frida, Component Audit, App Data, or Logcat).
+- **Package Manager** — Split-APK (`.apks`/`.xapk`/`.apkm`) installer with Zip-Slip protection, batch APK extractor, interactive **Permissions Grant/Revoke**, **AppOps Inspector**, curated **Debloat Profiles with 1-click restore**, and cross-tab workflows (send app to Frida, Component Audit, App Data, or Logcat).
 - **UI Hierarchy & Layout Inspector** — Live `uiautomator dump` + screenshot bounding-box overlay, searchable XML view tree, node inspector, 1-click Tap Node Center, and direct Macro append.
 - **Structured Live Logcat** — 60 ms batched color-coded streaming, ring buffer selector (`-b`), regex/tag/package-to-PID filtering, Crash/ANR/SELinux presets, and export.
 - **Persistent Interactive ADB & Root Shell** — Stateful `adb shell` / `su` `QProcess` session, persistent history, `Ctrl+C` interrupt, ANSI stripping, and categorized quick snippets.
@@ -79,7 +79,7 @@ Android_Controle_Tool/
 └── act/
     ├── core/                  # Async QThreadPool engine, DeviceManager, Malware/DEX/TI/YARA/Forensics/Audit engines
     ├── ui/                    # Theme engine, Command Palette, MetricCards, MainWindow
-    └── tabs/                  # 19 modular Security Research & PowerUser tabs
+    └── tabs/                  # 19 modular device management & security tabs
 ```
 
 ## 📜 License

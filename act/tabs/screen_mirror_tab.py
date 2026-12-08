@@ -1,4 +1,4 @@
-"""scrcpy v2/v3 PowerUser Screen Mirror, Virtual Display, Camera, Audio & Recording Controller."""
+"""scrcpy v2/v3 Screen Mirror, Virtual Display, Camera, Audio & Recording Controller."""
 
 from __future__ import annotations
 
@@ -151,8 +151,8 @@ class ScreenMirrorTab(QWidget):
         grid.addWidget(adv_box, 0, 1)
         layout.addLayout(grid)
 
-        # PowerUser Flags
-        flags_box = QGroupBox("PowerUser Flags")
+        # Advanced Flags
+        flags_box = QGroupBox("Advanced Flags")
         fg = QGridLayout(flags_box)
         self.cb_screen_off = QCheckBox("Turn Screen Off (-S)")
         self.cb_stay_awake = QCheckBox("Stay Awake (-w)")

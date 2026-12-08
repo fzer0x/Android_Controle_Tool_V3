@@ -1,4 +1,4 @@
-"""Unit tests for ACT v3.0.0 Security Research & PowerUser engines."""
+"""Unit tests for ACT v3.0.0 security research and forensics engines."""
 
 from __future__ import annotations
 

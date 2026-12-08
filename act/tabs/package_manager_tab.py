@@ -1,4 +1,4 @@
-"""PowerUser Package Manager: Split APKs, APK Extraction, Permissions, AppOps, Debloat."""
+"""Package Manager: Split APKs, APK Extraction, Permissions, AppOps, Debloat."""
 
 from __future__ import annotations
 

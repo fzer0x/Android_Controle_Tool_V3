@@ -37,7 +37,7 @@ LOGCAT_LEVEL_RE = re.compile(r"\s([VDIWEF])\s")
 
 
 class LogcatTab(QWidget):
-    """PowerUser Logcat with regex, level coloring, crash presets, and package-to-PID filtering."""
+    """Structured Logcat with regex, level coloring, crash presets, and package-to-PID filtering."""
 
     def __init__(self, device_manager: DeviceManager, logcat_manager: LogcatManager, parent=None) -> None:
         super().__init__(parent)

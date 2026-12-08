@@ -1,4 +1,4 @@
-"""PowerUser Network, Proxy, Port Forwarding/Reverse, Private DNS & Intent/Deep-Link Lab."""
+"""Network, Proxy, Port Forwarding/Reverse, Private DNS & Intent/Deep-Link Lab."""
 
 from __future__ import annotations
 
