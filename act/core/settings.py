@@ -6,9 +6,12 @@ import importlib
 import importlib.metadata
 import importlib.util
 import os
+import platform
 import shutil
+import stat
 import sys
 import sysconfig
+import tempfile
 import threading
 from pathlib import Path
 from typing import Optional
@@ -280,3 +283,116 @@ def subprocess_creation_flags() -> int:
         import subprocess
         return getattr(subprocess, "CREATE_NO_WINDOW", 0)
     return 0
+
+
+def select_scrcpy_asset(
+    assets: list[dict],
+    *,
+    is_windows: bool = IS_WINDOWS,
+    is_mac: bool = IS_MAC,
+    arch: str | None = None,
+) -> tuple[str, str]:
+    """Choose the best matching scrcpy release asset (name, download_url) for OS/arch."""
+    machine = (arch if arch is not None else platform.machine()).lower()
+    is_arm = any(tok in machine for tok in ("arm64", "aarch64"))
+    is_32bit = machine in ("x86", "i386", "i686")
+
+    if is_windows:
+        if is_arm:
+            prefixes = ("scrcpy-winarm64-", "scrcpy-win64-", "scrcpy-win32-")
+        elif is_32bit:
+            prefixes = ("scrcpy-win32-", "scrcpy-win64-")
+        else:
+            prefixes = ("scrcpy-win64-", "scrcpy-win32-")
+        exts = (".zip",)
+    elif is_mac:
+        prefixes = (
+            ("scrcpy-macos-aarch64-", "scrcpy-macos-x86_64-")
+            if is_arm
+            else ("scrcpy-macos-x86_64-", "scrcpy-macos-aarch64-")
+        )
+        exts = (".tar.gz", ".zip")
+    else:
+        prefixes = (
+            ("scrcpy-linux-aarch64-", "scrcpy-linux-x86_64-")
+            if is_arm
+            else ("scrcpy-linux-x86_64-",)
+        )
+        exts = (".tar.gz", ".zip")
+
+    for pref in prefixes:
+        for ext in exts:
+            for asset in assets:
+                name = str(asset.get("name", ""))
+                url = str(asset.get("browser_download_url", ""))
+                if name.startswith(pref) and name.endswith(ext) and url:
+                    return name, url
+
+    raise RuntimeError(
+        f"No compatible scrcpy release asset found for platform={sys.platform}, arch={machine}."
+    )
+
+
+def install_latest_scrcpy() -> tuple[str, str]:
+    """Download and install the latest scrcpy release into tools/scrcpy and save scrcpy_path.
+
+    Returns (installed_binary_path, release_tag).
+    """
+    import requests
+    from act.core.async_runner import safe_extract_tar, safe_extract_zip
+
+    resp = requests.get("https://api.github.com/repos/Genymobile/scrcpy/releases/latest", timeout=20)
+    resp.raise_for_status()
+    payload = resp.json()
+    tag = str(payload.get("tag_name") or "latest")
+    assets = payload.get("assets", [])
+    asset_name, download_url = select_scrcpy_asset(assets)
+
+    tmp_path = os.path.join(tempfile.gettempdir(), asset_name)
+    try:
+        with requests.get(download_url, stream=True, timeout=300) as dl:
+            dl.raise_for_status()
+            with open(tmp_path, "wb") as f:
+                for chunk in dl.iter_content(chunk_size=65536):
+                    if chunk:
+                        f.write(chunk)
+
+        target = get_tools_dir() / "scrcpy"
+        if target.exists():
+            shutil.rmtree(target)
+        target.mkdir(parents=True, exist_ok=True)
+
+        if asset_name.endswith(".zip"):
+            safe_extract_zip(tmp_path, target)
+        else:
+            safe_extract_tar(tmp_path, target)
+    finally:
+        if os.path.exists(tmp_path):
+            try:
+                os.remove(tmp_path)
+            except OSError:
+                pass
+
+    exe_name = f"scrcpy{EXE_EXT}"
+    found_bin: Path | None = None
+    direct = target / exe_name
+    if direct.is_file():
+        found_bin = direct
+    else:
+        for candidate in sorted(target.rglob(exe_name)):
+            if candidate.is_file():
+                found_bin = candidate
+                break
+
+    if found_bin is None:
+        raise RuntimeError(f"scrcpy binary ({exe_name}) not found after extracting {asset_name}.")
+
+    if not IS_WINDOWS:
+        found_bin.chmod(found_bin.stat().st_mode | stat.S_IEXEC)
+        bundled_adb = found_bin.parent / "adb"
+        if bundled_adb.is_file():
+            bundled_adb.chmod(bundled_adb.stat().st_mode | stat.S_IEXEC)
+
+    bin_str = str(found_bin.resolve())
+    app_settings.set("scrcpy_path", bin_str)
+    return bin_str, tag

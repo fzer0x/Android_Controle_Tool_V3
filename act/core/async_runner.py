@@ -9,6 +9,7 @@ import re
 import shlex
 import subprocess
 import sys
+import tarfile
 import traceback
 import zipfile
 from pathlib import Path
@@ -86,6 +87,30 @@ def safe_extract_zip(
             if target != dest_root and dest_root not in target.parents:
                 raise ValueError(f"Unsafe ZIP entry path detected (Zip-Slip blocked): {name!r}")
             zf.extract(member, dest_root)
+            extracted.append(str(target))
+    return extracted
+
+
+def safe_extract_tar(
+    tar_path: str | os.PathLike,
+    dest_dir: str | os.PathLike,
+) -> list[str]:
+    """Extract a TAR/TAR.GZ archive while preventing Tar-Slip path traversal attacks."""
+    dest_root = Path(dest_dir).resolve()
+    dest_root.mkdir(parents=True, exist_ok=True)
+    extracted: list[str] = []
+
+    with tarfile.open(tar_path, "r:*") as tf:
+        for member in tf.getmembers():
+            name = member.name
+            target = (dest_root / name).resolve()
+            if target != dest_root and dest_root not in target.parents:
+                raise ValueError(f"Unsafe TAR entry path detected (Tar-Slip blocked): {name!r}")
+            if member.issym() or member.islnk():
+                link_target = (target.parent / member.linkname).resolve()
+                if link_target != dest_root and dest_root not in link_target.parents:
+                    raise ValueError(f"Unsafe TAR link target detected (Tar-Slip blocked): {name!r} -> {member.linkname!r}")
+            tf.extract(member, dest_root, filter="data") if sys.version_info >= (3, 12) else tf.extract(member, dest_root)
             extracted.append(str(target))
     return extracted
 

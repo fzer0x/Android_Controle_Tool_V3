@@ -246,6 +246,9 @@ class MainWindow(QMainWindow):
         self.forensics_tab.open_in_audit.connect(self._open_pkg_in_audit)
         self.forensics_tab.open_in_app_data.connect(self._open_pkg_in_app_data)
         self.layout_tab.macro_step_generated.connect(self._append_layout_macro_step)
+        self.mirror_tab.scrcpy_installed.connect(
+            lambda path: self.settings_tab.sync_tool_path("scrcpy_path", path)
+        )
 
         nav_sections = [
             ("CORE", [

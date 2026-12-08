@@ -38,6 +38,7 @@ from act.core.settings import (
     build_frida_pip_upgrade_cmd,
     get_pylibs_dir,
     get_tools_dir,
+    install_latest_scrcpy,
 )
 from act.core.threat_intel import clear_ti_cache
 from act.ui.theme import THEMES
@@ -143,9 +144,12 @@ class SettingsTab(QWidget):
         save_row.addStretch()
         tg.addLayout(save_row, len(tool_keys), 0, 1, 4)
 
-        install_row = QHBoxLayout()
+        install_grid = QGridLayout()
+        install_grid.setSpacing(6)
         self.pt_btn = QPushButton("Auto-Install Platform-Tools (ADB/Fastboot)")
         self.pt_btn.clicked.connect(self._install_platform_tools)
+        self.scrcpy_btn = QPushButton("Auto-Install Latest scrcpy")
+        self.scrcpy_btn.clicked.connect(self._install_scrcpy)
         self.jadx_btn = QPushButton("Auto-Install Latest JADX")
         self.jadx_btn.clicked.connect(self._install_jadx)
         self.aapt_btn = QPushButton("Auto-Install AAPT2")
@@ -154,10 +158,17 @@ class SettingsTab(QWidget):
         self.androguard_btn.clicked.connect(self._install_androguard)
         self.frida_btn = QPushButton("Auto-Install / Update Frida")
         self.frida_btn.clicked.connect(self._install_frida)
-        for b in (self.pt_btn, self.jadx_btn, self.aapt_btn, self.androguard_btn, self.frida_btn):
-            install_row.addWidget(b)
-        install_row.addStretch()
-        tg.addLayout(install_row, len(tool_keys) + 1, 0, 1, 4)
+        install_btns = (
+            self.pt_btn,
+            self.scrcpy_btn,
+            self.jadx_btn,
+            self.aapt_btn,
+            self.androguard_btn,
+            self.frida_btn,
+        )
+        for idx, b in enumerate(install_btns):
+            install_grid.addWidget(b, idx // 3, idx % 3)
+        tg.addLayout(install_grid, len(tool_keys) + 1, 0, 1, 4)
         layout.addWidget(tools_box)
 
         # 3. Online Threat Intelligence API Keys (Optional)
@@ -247,6 +258,32 @@ class SettingsTab(QWidget):
                 st.setText("● Missing")
                 st.setStyleSheet("color: #f59e0b; font-weight: 700;")
                 st.setToolTip(info)
+
+    def sync_tool_path(self, key: str, path: str) -> None:
+        """Update a tool path field in Settings and refresh health status."""
+        edit = self._path_edits.get(key)
+        if edit is not None:
+            edit.setText(path)
+        self.refresh_tool_status()
+
+    def _install_scrcpy(self) -> None:
+        self.scrcpy_btn.setEnabled(False)
+        self.scrcpy_btn.setText("Installing scrcpy...")
+        self.console.append_line("Fetching latest scrcpy release from GitHub...")
+
+        def _done(result: tuple[str, str]) -> None:
+            bin_path, tag = result
+            self.scrcpy_btn.setEnabled(True)
+            self.scrcpy_btn.setText("Auto-Install Latest scrcpy")
+            self.sync_tool_path("scrcpy_path", bin_path)
+            self.console.append_line(f"Installed scrcpy {tag} to {bin_path} (saved to Settings).")
+
+        def _err(e: str) -> None:
+            self.scrcpy_btn.setEnabled(True)
+            self.scrcpy_btn.setText("Auto-Install Latest scrcpy")
+            self.console.append_line(f"scrcpy install failed: {e}")
+
+        run_async(install_latest_scrcpy, on_finished=_done, on_error=_err)
 
     def _install_platform_tools(self) -> None:
         self.pt_btn.setEnabled(False)

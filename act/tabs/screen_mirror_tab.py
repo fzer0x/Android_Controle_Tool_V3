@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import os
 import shutil
 import time
 
+from PyQt6.QtCore import pyqtSignal
 from PyQt6.QtWidgets import (
     QCheckBox,
     QComboBox,
@@ -20,14 +22,16 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-from act.core.async_runner import StreamingProcess
+from act.core.async_runner import StreamingProcess, run_async
 from act.core.device_manager import DeviceManager
-from act.core.settings import app_settings
+from act.core.settings import app_settings, install_latest_scrcpy
 from act.ui.widgets import CopyableMessageBox, OutputConsole
 
 
 class ScreenMirrorTab(QWidget):
     """Full scrcpy v2/v3 launcher with Profiles, Virtual Display, Camera, Audio, UHID, and Recording."""
+
+    scrcpy_installed = pyqtSignal(str)
 
     PROFILES: dict[str, dict[str, object]] = {
         "Low-Latency Gaming (120fps / 16M)": {
@@ -52,6 +56,7 @@ class ScreenMirrorTab(QWidget):
         super().__init__(parent)
         self.dm = device_manager
         self._loading_prefs = False
+        self._installing_scrcpy = False
         self._proc = StreamingProcess(self)
         self._proc.output_received.connect(lambda s: self.console.append_line(s.rstrip()))
         self._proc.finished.connect(self._on_finished)
@@ -320,20 +325,55 @@ class ScreenMirrorTab(QWidget):
         self.preview_edit.setText(" ".join(self._build_args()))
 
     def _start(self) -> None:
+        if self._installing_scrcpy:
+            return
         if not self.dm.current_device:
             CopyableMessageBox.warn(self, "No Device", "Connect an ADB device first.")
             return
         cmd = self._build_args()
-        if not shutil.which(cmd[0]) and not __import__("os").path.isfile(cmd[0]):
-            CopyableMessageBox.warn(
-                self, "scrcpy Not Found",
-                f"Could not find scrcpy at '{cmd[0]}'.\nInstall it via your package manager or the Settings tab."
-            )
+        if not shutil.which(cmd[0]) and not os.path.isfile(cmd[0]):
+            self._auto_download_and_launch()
             return
+        self._launch_scrcpy(cmd)
+
+    def _launch_scrcpy(self, cmd: list[str]) -> None:
         self.console.append_line(f"Launching: {' '.join(cmd)}")
         self.start_btn.setEnabled(False)
         self.stop_btn.setEnabled(True)
         self._proc.start(cmd)
+
+    def _auto_download_and_launch(self) -> None:
+        self._installing_scrcpy = True
+        self.start_btn.setEnabled(False)
+        self.start_btn.setText("Downloading scrcpy...")
+        self.console.append_line("scrcpy not found — auto-downloading latest release from GitHub...")
+
+        def _done(result: tuple[str, str]) -> None:
+            bin_path, tag = result
+            self._installing_scrcpy = False
+            self.start_btn.setText("Launch scrcpy")
+            self.console.append_line(f"Installed scrcpy {tag} to {bin_path} (saved to Settings).")
+            self.scrcpy_installed.emit(bin_path)
+            self._update_preview()
+            if not self.dm.current_device:
+                self.start_btn.setEnabled(True)
+                self.console.append_line("Device disconnected during download. Click Launch scrcpy when ready.")
+                return
+            self._launch_scrcpy(self._build_args())
+
+        def _err(e: str) -> None:
+            self._installing_scrcpy = False
+            self.start_btn.setEnabled(True)
+            self.start_btn.setText("Launch scrcpy")
+            self.console.append_line(f"scrcpy auto-download failed: {e}")
+            CopyableMessageBox.warn(
+                self,
+                "scrcpy Auto-Download Failed",
+                f"Could not download scrcpy automatically:\n{e}\n\n"
+                "You can also install it manually or configure its path in the Settings tab.",
+            )
+
+        run_async(install_latest_scrcpy, on_finished=_done, on_error=_err)
 
     def _on_finished(self, code: int, _err: str) -> None:
         self.start_btn.setEnabled(True)

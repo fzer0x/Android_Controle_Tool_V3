@@ -208,5 +208,47 @@ class TestModuleGenerator(unittest.TestCase):
                 self.assertEqual((ub_info.external_attr >> 16) & 0o111, 0o111)
 
 
+class TestScrcpyAutoInstaller(unittest.TestCase):
+    SAMPLE_ASSETS = [
+        {"name": "scrcpy-linux-x86_64-v5.0.1.tar.gz", "browser_download_url": "https://example/linux.tar.gz"},
+        {"name": "scrcpy-macos-aarch64-v5.0.1.tar.gz", "browser_download_url": "https://example/mac-arm.tar.gz"},
+        {"name": "scrcpy-macos-x86_64-v5.0.1.tar.gz", "browser_download_url": "https://example/mac-x64.tar.gz"},
+        {"name": "scrcpy-win32-v5.0.1.zip", "browser_download_url": "https://example/win32.zip"},
+        {"name": "scrcpy-win64-v5.0.1.zip", "browser_download_url": "https://example/win64.zip"},
+        {"name": "scrcpy-winarm64-v5.0.1.zip", "browser_download_url": "https://example/winarm64.zip"},
+    ]
+
+    def test_select_scrcpy_asset_by_platform(self) -> None:
+        from act.core.settings import select_scrcpy_asset
+
+        name, url = select_scrcpy_asset(self.SAMPLE_ASSETS, is_windows=True, is_mac=False, arch="AMD64")
+        self.assertEqual(name, "scrcpy-win64-v5.0.1.zip")
+        self.assertEqual(url, "https://example/win64.zip")
+
+        name, _ = select_scrcpy_asset(self.SAMPLE_ASSETS, is_windows=True, is_mac=False, arch="ARM64")
+        self.assertEqual(name, "scrcpy-winarm64-v5.0.1.zip")
+
+        name, _ = select_scrcpy_asset(self.SAMPLE_ASSETS, is_windows=False, is_mac=False, arch="x86_64")
+        self.assertEqual(name, "scrcpy-linux-x86_64-v5.0.1.tar.gz")
+
+        name, _ = select_scrcpy_asset(self.SAMPLE_ASSETS, is_windows=False, is_mac=True, arch="arm64")
+        self.assertEqual(name, "scrcpy-macos-aarch64-v5.0.1.tar.gz")
+
+    def test_safe_extract_tar_blocks_traversal(self) -> None:
+        import io
+        import tarfile
+        from act.core.async_runner import safe_extract_tar
+
+        with tempfile.TemporaryDirectory() as td:
+            tar_path = Path(td) / "evil.tar.gz"
+            with tarfile.open(tar_path, "w:gz") as tf:
+                info = tarfile.TarInfo("../escape.txt")
+                data = b"pwn"
+                info.size = len(data)
+                tf.addfile(info, io.BytesIO(data))
+            with self.assertRaises(ValueError):
+                safe_extract_tar(tar_path, Path(td) / "out")
+
+
 if __name__ == "__main__":
     unittest.main()
