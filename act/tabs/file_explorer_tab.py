@@ -222,29 +222,57 @@ class FileExplorerTab(QWidget):
     # --- Local ---
 
     def navigate_local(self, path: str) -> None:
+        if path == "" and os.name == "nt":
+            self.local_path = ""
+            self.local_path_edit.setText("This PC (Drives)")
+            self.refresh_local()
+            return
         if os.path.isdir(path):
             self.local_path = os.path.abspath(path)
             self.local_path_edit.setText(self.local_path)
             self.refresh_local()
 
     def _local_up(self) -> None:
+        if not self.local_path:
+            return
         parent = os.path.dirname(self.local_path)
         if parent and parent != self.local_path:
             self.navigate_local(parent)
+        elif os.name == "nt":
+            # At Windows drive root (e.g. C:\) -> show all available drives
+            self.navigate_local("")
 
     def refresh_local(self) -> None:
         self.local_tree.clear()
+        if not self.local_path and os.name == "nt":
+            import string
+            for letter in string.ascii_uppercase:
+                drive = f"{letter}:\\"
+                if os.path.isdir(drive):
+                    item = QTreeWidgetItem([f"💾 {drive}", "", "Drive"])
+                    item.setData(0, Qt.ItemDataRole.UserRole, (drive, True))
+                    self.local_tree.addTopLevelItem(item)
+            self.local_tree.resizeColumnToContents(0)
+            return
         try:
-            entries = sorted(
-                os.scandir(self.local_path),
-                key=lambda e: (not e.is_dir(), e.name.lower()),
-            )
+            raw_entries = list(os.scandir(self.local_path))
+
+            def _sort_key(e):
+                try:
+                    return (not e.is_dir(), e.name.lower())
+                except OSError:
+                    return (True, e.name.lower())
+
+            entries = sorted(raw_entries, key=_sort_key)
             show_hidden = self.hidden_cb.isChecked()
             for e in entries:
                 if not show_hidden and e.name.startswith("."):
                     continue
-                is_dir = e.is_dir()
-                size_str = "" if is_dir else self._fmt_size(e.stat().st_size)
+                try:
+                    is_dir = e.is_dir()
+                    size_str = "" if is_dir else self._fmt_size(e.stat().st_size)
+                except OSError:
+                    continue
                 item = QTreeWidgetItem([
                     ("📁 " if is_dir else "📄 ") + e.name,
                     size_str,

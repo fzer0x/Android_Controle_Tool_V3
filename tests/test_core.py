@@ -249,6 +249,23 @@ class TestScrcpyAutoInstaller(unittest.TestCase):
             with self.assertRaises(ValueError):
                 safe_extract_tar(tar_path, Path(td) / "out")
 
+    def test_windows_cli_arg_splitting_and_batch_wrapping(self) -> None:
+        from unittest.mock import patch
+        from act.core.async_runner import _normalize_windows_batch_cmd, split_cli_args
+
+        with patch("act.core.async_runner.sys.platform", "win32"):
+            parts = split_cli_args(r'"C:\Users\Max Mustermann\app.apk" /sdcard/Download/')
+            self.assertEqual(parts, [r"C:\Users\Max Mustermann\app.apk", "/sdcard/Download/"])
+
+            wrapped = _normalize_windows_batch_cmd([r"C:\ACT\tools\jadx\bin\jadx-gui.bat", r"C:\a.apk"])
+            self.assertEqual(wrapped, ["cmd.exe", "/c", r"C:\ACT\tools\jadx\bin\jadx-gui.bat", r"C:\a.apk"])
+
+        with patch("act.core.async_runner.sys.platform", "linux"):
+            self.assertEqual(
+                _normalize_windows_batch_cmd(["/usr/bin/jadx-gui", "/tmp/a.apk"]),
+                ["/usr/bin/jadx-gui", "/tmp/a.apk"],
+            )
+
 
 if __name__ == "__main__":
     unittest.main()

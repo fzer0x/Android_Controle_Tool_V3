@@ -1393,8 +1393,10 @@ class SecurityRETab(QWidget):
             )
             return
         import subprocess
-        from act.core.settings import subprocess_creation_flags
+        from act.core.settings import IS_WINDOWS, subprocess_creation_flags
         args = [jadx, path] if path else [jadx]
+        if IS_WINDOWS and jadx.lower().endswith((".bat", ".cmd")):
+            args = ["cmd.exe", "/c", *args]
         try:
             subprocess.Popen(args, creationflags=subprocess_creation_flags())
         except OSError as exc:

@@ -43,16 +43,20 @@ pip install -r requirements.txt
 python3 main.py
 ```
 
-Or on Linux/macOS:
+Or use the platform launcher:
 ```bash
+# Linux / macOS
 ./run.sh
+
+# Windows
+run.bat
 ```
 
 ### Optional Reverse-Engineering Extras
 ```bash
 pip install androguard frida-tools
 ```
-> Platform-Tools (`adb`/`fastboot`), `aapt2`, and `JADX` can also be auto-installed directly from the **Settings** tab.
+> Platform-Tools (`adb`/`fastboot`), `scrcpy`, `aapt2`, `JADX`, `Androguard`, and `Frida` can also be auto-installed directly from the **Settings** tab (and `scrcpy` auto-downloads on first launch if missing).
 
 ## 🧪 Running Tests
 
@@ -73,9 +77,10 @@ pyinstaller AndroidControlTool.spec
 Android_Controle_Tool/
 ├── main.py                    # Entry point
 ├── run.sh                     # Linux/macOS launcher
+├── run.bat                    # Windows launcher
 ├── requirements.txt           # Python 3.10–3.14+ dependencies
 ├── AndroidControlTool.spec    # PyInstaller build specification
-├── tests/                     # Automated unittest suite (37 tests)
+├── tests/                     # Automated unittest suite (40 tests)
 └── act/
     ├── core/                  # Async QThreadPool engine, DeviceManager, Malware/DEX/TI/YARA/Forensics/Audit engines
     ├── ui/                    # Theme engine, Command Palette, MetricCards, MainWindow

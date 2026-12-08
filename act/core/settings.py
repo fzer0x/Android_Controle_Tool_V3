@@ -32,11 +32,37 @@ def get_app_base_dir() -> Path:
     return Path(__file__).resolve().parent.parent.parent
 
 
+def _is_writable_dir(path: Path) -> bool:
+    try:
+        path.mkdir(parents=True, exist_ok=True)
+        probe = path / ".act_write_probe"
+        probe.write_text("ok", encoding="utf-8")
+        probe.unlink(missing_ok=True)
+        return True
+    except OSError:
+        return False
+
+
 def get_tools_dir() -> Path:
-    """Return the local tools directory for auto-installed binaries."""
-    d = get_app_base_dir() / "tools"
-    d.mkdir(parents=True, exist_ok=True)
-    return d
+    """Return the local tools directory for auto-installed binaries.
+
+    Prefers `<app_dir>/tools` (portable mode) and falls back to a user-writable
+    data directory if the application is installed in a read-only folder (e.g.
+    `C:\\Program Files\\...` on Windows or `/opt/...` on Linux).
+    """
+    primary = get_app_base_dir() / "tools"
+    if _is_writable_dir(primary):
+        return primary
+    if IS_WINDOWS:
+        base = Path(os.environ.get("LOCALAPPDATA") or (Path.home() / "AppData" / "Local"))
+        fallback = base / "AndroidControlTool" / "tools"
+    elif IS_MAC:
+        fallback = Path.home() / "Library" / "Application Support" / "AndroidControlTool" / "tools"
+    else:
+        base = Path(os.environ.get("XDG_DATA_HOME") or (Path.home() / ".local" / "share"))
+        fallback = base / "AndroidControlTool" / "tools"
+    fallback.mkdir(parents=True, exist_ok=True)
+    return fallback
 
 
 def get_pylibs_dir() -> Path:
@@ -172,7 +198,7 @@ class AppSettings:
         return self.find_tool("scrcpy_path", [name], extra_subs)
 
     def jadx_path(self) -> str:
-        names = ["jadx-gui.bat", "jadx-gui"] if IS_WINDOWS else ["jadx-gui", "jadx"]
+        names = ["jadx-gui.bat", "jadx-gui", "jadx.bat"] if IS_WINDOWS else ["jadx-gui", "jadx"]
         return self.find_tool(
             "jadx_path",
             names,
@@ -251,16 +277,27 @@ class AppSettings:
 app_settings = AppSettings()
 
 
+def _find_external_python_cmd() -> list[str]:
+    """Find an external Python 3 interpreter command when running as a frozen executable."""
+    for name in ("python3", "python"):
+        found = shutil.which(name)
+        if found:
+            return [found]
+    if IS_WINDOWS:
+        py_launcher = shutil.which("py")
+        if py_launcher:
+            return [py_launcher, "-3"]
+    raise RuntimeError(
+        "Python 3 interpreter not found on PATH. Install Python 3 to install/upgrade Python packages."
+    )
+
+
 def build_frida_pip_upgrade_cmd() -> tuple[list[str], str]:
     """Return (command, description) to install/upgrade frida & frida-tools via pip."""
     if getattr(sys, "frozen", False):
-        py = shutil.which("python3") or shutil.which("python")
-        if not py:
-            raise RuntimeError(
-                "Python interpreter not found on PATH. Install Python 3 to upgrade Frida via pip."
-            )
-        cmd = [py, "-m", "pip", "install", "--upgrade", "--user", "frida", "frida-tools"]
-        return cmd, f"Updating Frida CLI via {py}..."
+        py_cmd = _find_external_python_cmd()
+        cmd = [*py_cmd, "-m", "pip", "install", "--upgrade", "--user", "frida", "frida-tools"]
+        return cmd, f"Updating Frida CLI via {' '.join(py_cmd)}..."
 
     py = sys.executable
     in_venv = sys.prefix != sys.base_prefix
@@ -275,6 +312,23 @@ def build_frida_pip_upgrade_cmd() -> tuple[list[str], str]:
             cmd.append("--break-system-packages")
     cmd.extend(["frida", "frida-tools"])
     return cmd, f"Updating Frida CLI via {py} (--user)..."
+
+
+def build_androguard_pip_install_cmd() -> tuple[list[str], str]:
+    """Return (command, description) to install/upgrade androguard via pip."""
+    target = get_pylibs_dir()
+    if getattr(sys, "frozen", False):
+        py_cmd = _find_external_python_cmd()
+        cmd = [*py_cmd, "-m", "pip", "install", "--upgrade", "--target", str(target), "androguard"]
+        return cmd, f"Installing Androguard into local toolchain directory ({target}) via {' '.join(py_cmd)}..."
+
+    in_venv = sys.prefix != sys.base_prefix
+    if in_venv:
+        cmd = [sys.executable, "-m", "pip", "install", "--upgrade", "androguard"]
+        return cmd, f"Installing Androguard into active virtual environment ({sys.prefix})..."
+
+    cmd = [sys.executable, "-m", "pip", "install", "--upgrade", "--target", str(target), "androguard"]
+    return cmd, f"Installing Androguard into local toolchain directory ({target})..."
 
 
 def subprocess_creation_flags() -> int:

@@ -179,6 +179,30 @@ def run_async(
     return task
 
 
+def split_cli_args(text: str) -> list[str]:
+    """Split CLI arguments while preserving Windows backslashes and stripping outer quotes."""
+    is_win = sys.platform == "win32"
+    parts = shlex.split(text, posix=not is_win)
+    if is_win:
+        cleaned: list[str] = []
+        for p in parts:
+            if len(p) >= 2 and p[0] == p[-1] and p[0] in ('"', "'"):
+                cleaned.append(p[1:-1])
+            else:
+                cleaned.append(p)
+        return cleaned
+    return parts
+
+
+def _normalize_windows_batch_cmd(cmd: list[str]) -> list[str]:
+    """Wrap .bat/.cmd launchers with cmd.exe /c on Windows for reliable execution."""
+    if sys.platform == "win32" and cmd:
+        low = cmd[0].lower()
+        if low.endswith(".bat") or low.endswith(".cmd"):
+            return ["cmd.exe", "/c", *cmd]
+    return cmd
+
+
 def run_subprocess(
     cmd: list[str],
     timeout: int = 30,
@@ -186,9 +210,10 @@ def run_subprocess(
     input_data: Optional[str] = None,
 ) -> tuple[int, str, str]:
     """Safe cross-platform subprocess runner (intended for worker threads)."""
+    exec_cmd = _normalize_windows_batch_cmd(list(cmd))
     try:
         res = subprocess.run(
-            cmd,
+            exec_cmd,
             capture_output=True,
             text=True,
             encoding="utf-8",
@@ -236,13 +261,15 @@ class StreamingProcess(QObject):
             self.stop()
 
         if isinstance(command, str):
-            parts = shlex.split(command, posix=(sys.platform != "win32"))
+            parts = split_cli_args(command)
         else:
             parts = list(command)
 
         if not parts:
             self.finished.emit(-1, "Empty command")
             return
+
+        parts = _normalize_windows_batch_cmd(parts)
 
         proc = QProcess(self)
         self._process = proc

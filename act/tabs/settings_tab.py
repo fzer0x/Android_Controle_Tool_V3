@@ -35,6 +35,7 @@ from act.core.settings import (
     IS_MAC,
     IS_WINDOWS,
     app_settings,
+    build_androguard_pip_install_cmd,
     build_frida_pip_upgrade_cmd,
     get_pylibs_dir,
     get_tools_dir,
@@ -441,31 +442,15 @@ class SettingsTab(QWidget):
     def _install_androguard(self) -> None:
         if self._ag_proc is not None and self._ag_proc.is_running:
             return
+        try:
+            cmd, desc = build_androguard_pip_install_cmd()
+        except RuntimeError as exc:
+            self.console.append_line(f"Androguard install failed: {exc}")
+            return
 
         self.androguard_btn.setEnabled(False)
         self.androguard_btn.setText("Installing Androguard...")
-
-        in_venv = sys.prefix != sys.base_prefix
-        if in_venv:
-            cmd = [sys.executable, "-m", "pip", "install", "--upgrade", "androguard"]
-            self.console.append_line(
-                f"Installing Androguard into active virtual environment ({sys.prefix})..."
-            )
-        else:
-            target = get_pylibs_dir()
-            cmd = [
-                sys.executable,
-                "-m",
-                "pip",
-                "install",
-                "--upgrade",
-                "--target",
-                str(target),
-                "androguard",
-            ]
-            self.console.append_line(
-                f"Installing Androguard into local toolchain directory ({target})..."
-            )
+        self.console.append_line(desc)
 
         proc = StreamingProcess(self)
         self._ag_proc = proc

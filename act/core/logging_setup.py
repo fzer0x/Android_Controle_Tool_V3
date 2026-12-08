@@ -72,9 +72,10 @@ def setup_logging(level: int = logging.INFO) -> str:
     file_handler.setFormatter(fmt)
     root_logger.addHandler(file_handler)
 
-    console_handler = logging.StreamHandler(sys.stdout)
-    console_handler.setFormatter(fmt)
-    root_logger.addHandler(console_handler)
+    if sys.stdout is not None:
+        console_handler = logging.StreamHandler(sys.stdout)
+        console_handler.setFormatter(fmt)
+        root_logger.addHandler(console_handler)
 
     logging.info("Android Control Tool logging initialized -> %s", log_file)
     return log_file

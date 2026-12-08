@@ -10,7 +10,7 @@ from typing import Any, Optional
 
 from PyQt6.QtCore import QObject, QTimer, pyqtSignal
 
-from act.core.async_runner import run_async, run_subprocess
+from act.core.async_runner import run_async, run_subprocess, split_cli_args
 from act.core.settings import app_settings, subprocess_creation_flags
 
 logger = logging.getLogger(__name__)
@@ -454,7 +454,7 @@ class DeviceManager(QObject):
         if device_id:
             cmd.extend(["-s", device_id])
         if isinstance(args, str):
-            cmd.extend(shlex.split(args))
+            cmd.extend(split_cli_args(args))
         else:
             cmd.extend(args)
         rc, out, err = run_subprocess(cmd, timeout=timeout)
@@ -510,7 +510,7 @@ class DeviceManager(QObject):
         if target:
             cmd.extend(["-s", target])
         if isinstance(command, str):
-            cmd.extend(shlex.split(command))
+            cmd.extend(split_cli_args(command))
         else:
             cmd.extend(command)
         rc, out, err = run_subprocess(cmd, timeout=timeout)

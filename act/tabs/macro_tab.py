@@ -22,7 +22,7 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-from act.core.async_runner import run_async, shell_quote
+from act.core.async_runner import run_async, shell_quote, split_cli_args
 from act.core.device_manager import DeviceManager
 from act.ui.widgets import OutputConsole
 
@@ -247,14 +247,14 @@ class MacroTab(QWidget):
                     rc, out = self.dm.execute_shell(f"input keyevent {shell_quote(payload)}", device_id=dev_id)
                     emit_progress(idx, f"[{dev_id}] ({idx}/{len(steps)}) key: {payload} -> rc={rc}")
                 elif kind == "push":
-                    parts = shlex.split(payload)
+                    parts = split_cli_args(payload)
                     if len(parts) < 2:
                         emit_progress(idx, f"[{dev_id}] [ERROR] push requires <local> <remote>")
                         continue
                     rc, out = self.dm.execute_adb_command(["push", parts[0], parts[1]], timeout=300, device_id=dev_id)
                     emit_progress(idx, f"[{dev_id}] ({idx}/{len(steps)}) push {parts[0]} -> {parts[1]} (rc={rc}) {out}")
                 elif kind == "pull":
-                    parts = shlex.split(payload)
+                    parts = split_cli_args(payload)
                     if len(parts) < 2:
                         emit_progress(idx, f"[{dev_id}] [ERROR] pull requires <remote> <local>")
                         continue
