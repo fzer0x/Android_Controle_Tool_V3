@@ -1,0 +1,7 @@
+PyQt6>=6.6.0
+requests>=2.31.0
+packaging>=23.0
+pyqtgraph>=0.13.7
+# Optional reverse-engineering extras (install if needed):
+# androguard>=4.1.0
+# frida-tools>=12.0.0
