@@ -8,7 +8,9 @@ All notable changes to **Android Control Tool (ACT)** are documented here.
 
 ### 🏗️ Complete Modular Architecture Rewrite
 - Replaced the 9,897-line monolithic `main.py` with a clean modular `act/` package (`act/core`, `act/ui`, `act/tabs`) spanning **19 modular tabs**.
-- Full **Python 3.10 – 3.14+** & **Linux / Windows / macOS** cross-platform compatibility (removed `pyqtdarktheme` and Windows-only crashes; added `AndroidControlTool.spec` for PyInstaller builds).
+- Full **Python 3.10 – 3.14+** & **Linux / Windows / macOS** cross-platform compatibility:
+  - Explicit Qt6 plugin bundling (`platforms`, `styles`, `imageformats`, `iconengines`) in `AndroidControlTool.spec` plus frozen-build `QT_PLUGIN_PATH` initialization in `main.py`.
+  - Full Windows support (`run.bat` launcher, `cmd.exe /c` batch wrapper for `.bat`/`.cmd` tools like `jadx-gui.bat`, Windows-safe CLI path splitting, drive-root navigation & locked-file resilience in File Explorer, `%LOCALAPPDATA%` fallback for read-only install folders, `console=False`-safe logging, and frozen-safe Python discovery for pip installers).
 - Non-blocking `QThreadPool` async engine + PyQt6-clean streaming `QProcess` runner with incremental UTF-8 decoding, timeouts, cancellation, and clean shutdown lifecycle across all tabs and timers.
 
 ### 🛡️ Security Research, Malware Analysis & Forensics
@@ -33,7 +35,7 @@ All notable changes to **Android Control Tool (ACT)** are documented here.
 - **Live Telemetry Dashboard (`dashboard_tab.py`)**: Real-time theme-synced `pyqtgraph` CPU/RAM/Battery Temperature graphs, thermal zone sensors, and **Android 11+ Wireless ADB Pairing & mDNS Discovery**.
 - **UI Hierarchy & Layout Inspector (`layout_inspector_tab.py`)**: Live `uiautomator dump` + interactive screenshot bounding-box overlay, searchable XML view tree, 1-click Tap Node Center, and direct Macro append.
 - **Cross-Tab Integration**: Send any app directly from `PackageManagerTab` to **Frida Studio**, **Component Auditor**, **App Data & SQLite**, **Live Logcat (PID filter)**, or **Static APK Audit**.
-- **Upgraded scrcpy v2/v3 Controller (`screen_mirror_tab.py`)**: H264/H265/AV1, audio forwarding (`--audio-source`), Virtual Display (`--new-display`), Camera Mirroring, UHID/OTG input, `--start-app`, profiles, `QSettings` persistence, and MP4/MKV recording.
+- **Upgraded scrcpy v2/v3 Controller (`screen_mirror_tab.py`)**: H264/H265/AV1, audio forwarding (`--audio-source`), Virtual Display (`--new-display`), Camera Mirroring, UHID/OTG input, `--start-app`, profiles, `QSettings` persistence, MP4/MKV recording, and **automatic GitHub download & Settings registration** on first launch (plus dedicated *Auto-Install Latest scrcpy* button in Settings).
 - **Upgraded Package Manager (`package_manager_tab.py`)**: Split-APK (`.apks`/`.xapk`/`.apkm`) installer, batch APK extractor, interactive Permissions Grant/Revoke, live AppOps viewer, curated Debloat Profiles with persistent per-device restore history, and batched single-call package listing.
 - **Dual-Pane File Explorer (`file_explorer_tab.py`)**: Local ↔ Device transfers, OS drag-and-drop push, Root (`su`) browsing & remote text editor, Rename, multi-select `chmod`, symlink probing, hidden files toggle, and transfer progress bar.
 - **Persistent Interactive Shell (`shell_tab.py`)**: Stateful `adb shell` / `su` `QProcess` session with persistent history, `Ctrl+C` interrupt, ANSI stripping, One-Shot fallback, and categorized snippets.
@@ -47,9 +49,9 @@ All notable changes to **Android Control Tool (ACT)** are documented here.
 - **Smart Backup & Root Partition DD Dumper (`backup_tab.py`)**: One-click DCIM/Downloads/User APKs backup, legacy `.ab` backup/restore, and validated root `dd` partition dumping.
 
 ### 🔒 Security Hardening & Automated Testing
-- **Zip-Slip Protection (`safe_extract_zip`)** across Split-APK extraction and all auto-installers (`Platform-Tools`, `JADX`, `AAPT2`).
+- **Zip-Slip & Tar-Slip Protection (`safe_extract_zip`, `safe_extract_tar`)** across Split-APK extraction and all auto-installers (`Platform-Tools`, `scrcpy`, `JADX`, `AAPT2`).
 - **Centralized POSIX Shell Quoting & Input Validation** (`shell_quote`, `is_valid_package_name`, `is_valid_chmod_mode`, `is_valid_partition_name`, `is_valid_module_id`, `is_valid_resolution`), destructive reboot confirmations, and automatic temp file cleanup.
-- **Automated Unit Test Suite (`tests/`)**: 37 unit tests covering core validators/parsers, static malware & DEX/ELF/TI engines, component auditing, live forensics, YARA rules, and Frida library generation.
+- **Automated Unit Test Suite (`tests/`)**: 40 unit tests covering core validators/parsers, cross-platform CLI/archive safety, scrcpy asset resolution, static malware & DEX/ELF/TI engines, component auditing, live forensics, YARA rules, and Frida library generation.
 
 ---
 
